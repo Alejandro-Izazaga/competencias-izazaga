@@ -5,6 +5,7 @@ import {
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { obtenerPeriodos } from "./periodos.js";
 import { actualizarTabla } from "./leaderboard.js";
+import { nivelDominio } from "./medallas.js";
 
 const BANCO_PREGUNTAS = [
   { id: "alg-01", materia: "álgebra", tema: "operaciones básicas", enunciado: "¿Cuánto es 7 × 8?", opciones: ["54", "56", "58", "64"], correcta: 1 },
@@ -57,6 +58,7 @@ const BANCO_PREGUNTAS = [
 export { BANCO_PREGUNTAS };
 
 const PREGUNTAS_POR_INTENTO = 5;
+const NIVEL_CONSIDERADO_DOMINADO = 3; // Oro o superior: se evita repetir salvo que no alcancen preguntas
 
 const btnEmpezar = document.getElementById("btn-empezar-examen");
 const btnRepasar = document.getElementById("btn-repasar-errores");
@@ -75,11 +77,24 @@ let indiceActual = 0;
 let aciertos = 0;
 let resultadosDelIntento = [];
 let temasARepasarActuales = [];
+let aciertosPorTemaActuales = {};
+
+function construirPoolPracticaPonderada() {
+  const noDominadas = BANCO_PREGUNTAS.filter(
+    (p) => nivelDominio(aciertosPorTemaActuales[p.tema] || 0) < NIVEL_CONSIDERADO_DOMINADO
+  );
+  if (noDominadas.length >= PREGUNTAS_POR_INTENTO) return noDominadas;
+
+  const dominadas = BANCO_PREGUNTAS.filter(
+    (p) => nivelDominio(aciertosPorTemaActuales[p.tema] || 0) >= NIVEL_CONSIDERADO_DOMINADO
+  );
+  return [...noDominadas, ...dominadas];
+}
 
 if (btnEmpezar) {
   btnEmpezar.addEventListener("click", () => {
     try {
-      iniciarExamen(BANCO_PREGUNTAS);
+      iniciarExamen(construirPoolPracticaPonderada());
     } catch (err) {
       console.error("Error al iniciar el examen:", err);
       if (window.mostrarErrorGlobal) window.mostrarErrorGlobal("Examen (iniciar): " + err.message);
@@ -131,6 +146,7 @@ onAuthStateChanged(auth, async (user) => {
     statXpEl.textContent = datos.xp || 0;
     statRachaEl.textContent = datos.rachaActual || 0;
     temasARepasarActuales = datos.temasARepasar || [];
+    aciertosPorTemaActuales = datos.aciertosPorTema || {};
     actualizarBotonRepaso();
   }
 });
@@ -311,6 +327,9 @@ async function finalizarExamen() {
     });
 
     temasARepasarActuales = nuevosTemasARepasar;
+    Object.entries(conteoAciertosPorTema).forEach(([tema, n]) => {
+      aciertosPorTemaActuales[tema] = (aciertosPorTemaActuales[tema] || 0) + n;
+    });
     actualizarBotonRepaso();
 
     await addDoc(collection(db, "sesionesExamen"), {
