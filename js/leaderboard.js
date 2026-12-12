@@ -3,17 +3,27 @@ import { collection, query, orderBy, limit, getDocs } from "https://www.gstatic.
 import { obtenerPeriodos } from "./periodos.js";
 
 const listaEl = document.getElementById("leaderboard-lista");
+const tabsEl = document.getElementById("tabs-ranking");
+
+const ETIQUETAS_VACIO = {
+  doce: "Todavía nadie tiene puntos en este periodo. ¡Sé el primero!",
+  semana: "Todavía nadie tiene puntos esta semana. ¡Sé el primero!",
+  mes: "Todavía nadie tiene puntos este mes. ¡Sé el primero!"
+};
+
+let periodoActual = "doce";
 
 export async function actualizarTabla() {
   if (!listaEl) return;
-  const { semana } = obtenerPeriodos();
+  const periodos = obtenerPeriodos();
+  const periodId = periodos[periodoActual];
 
   try {
-    const q = query(collection(db, "leaderboards", semana, "entries"), orderBy("puntos", "desc"), limit(10));
+    const q = query(collection(db, "leaderboards", periodId, "entries"), orderBy("puntos", "desc"), limit(10));
     const snap = await getDocs(q);
 
     if (snap.empty) {
-      listaEl.innerHTML = `<li class="leaderboard-vacio">Todavía nadie tiene puntos esta semana. ¡Sé el primero!</li>`;
+      listaEl.innerHTML = `<li class="leaderboard-vacio">${ETIQUETAS_VACIO[periodoActual]}</li>`;
       return;
     }
 
@@ -27,9 +37,19 @@ export async function actualizarTabla() {
       posicion++;
     });
   } catch (err) {
-    console.warn("No se pudo cargar el ranking semanal:", err);
+    console.warn(`No se pudo cargar el ranking de "${periodoActual}":`, err);
     listaEl.innerHTML = `<li class="leaderboard-vacio">No se pudo cargar el ranking.</li>`;
   }
+}
+
+if (tabsEl) {
+  tabsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-ranking");
+    if (!btn || btn.classList.contains("activa")) return;
+    periodoActual = btn.dataset.periodo;
+    tabsEl.querySelectorAll(".tab-ranking").forEach((b) => b.classList.toggle("activa", b === btn));
+    actualizarTabla();
+  });
 }
 
 actualizarTabla();
