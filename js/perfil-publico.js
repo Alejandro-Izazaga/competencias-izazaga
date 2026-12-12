@@ -1,5 +1,6 @@
 import { db } from "./firebase-init.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { MEDALLA_SVG } from "./medallas.js";
 
 const params = new URLSearchParams(location.search);
 const apodoConsultado = (params.get("u") || "").toLowerCase();
@@ -45,12 +46,12 @@ async function mostrarPerfilPublico(apodo) {
     const lista = medallasSnap.exists() ? medallasSnap.data().lista : [];
     const stats = statsSnap.exists() ? statsSnap.data() : {};
 
-    const piezas = [svgMedalla("Competidor", svgBienvenida())];
-    if (lista.includes("primeros50")) piezas.push(svgMedalla("Primeros 50", svgPrimeros50()));
-    if (lista.includes("examenPerfecto")) piezas.push(svgMedalla("Examen perfecto", svgPerfecto()));
-    if (lista.includes("racha7")) piezas.push(svgMedalla("Racha de 7 días", svgRacha7()));
-    if (lista.includes("mateatleta")) piezas.push(svgMedalla("Mateatleta", svgMateatleta()));
-    if (stats.rachaMaxima) piezas.push(svgMedalla(`Racha récord: ${stats.rachaMaxima}`, svgRachaRecord()));
+    const piezas = [svgMedalla("Competidor", MEDALLA_SVG.bienvenida())];
+    if (lista.includes("primeros50")) piezas.push(svgMedalla("Primeros 50", MEDALLA_SVG.primeros50()));
+    if (lista.includes("examenPerfecto")) piezas.push(svgMedalla("Examen perfecto", MEDALLA_SVG.examenPerfecto()));
+    if (lista.includes("racha7")) piezas.push(svgMedalla("Racha de 7 días", MEDALLA_SVG.racha7()));
+    if (lista.includes("mateatleta")) piezas.push(svgMedalla("Mateatleta", MEDALLA_SVG.mateatleta()));
+    if (stats.rachaMaxima) piezas.push(svgMedalla(`Racha récord: ${stats.rachaMaxima}`, MEDALLA_SVG.rachaRecord()));
     medallasEl.innerHTML = piezas.join("");
   } catch (err) {
     console.error("No se pudo cargar el perfil:", err);
@@ -61,52 +62,4 @@ async function mostrarPerfilPublico(apodo) {
 
 function svgMedalla(etiqueta, svg) {
   return `<div class="medalla">${svg}<div>${etiqueta}</div></div>`;
-}
-
-function svgBienvenida() {
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="24" r="20" fill="#1f2a4d" stroke="#fbbf24" stroke-width="2"/>
-    <circle cx="24" cy="24" r="14" fill="#38bdf8"/>
-    <text x="24" y="29" font-size="14" text-anchor="middle" fill="#0b1329" font-weight="bold">π</text>
-  </svg>`;
-}
-
-function svgPrimeros50() {
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="24" r="20" fill="#3a2a0b" stroke="#fbbf24" stroke-width="2"/>
-    <circle cx="24" cy="24" r="14" fill="#fbbf24"/>
-    <text x="24" y="28" font-size="11" text-anchor="middle" fill="#0b1329" font-weight="bold">TOP 50</text>
-  </svg>`;
-}
-
-function svgPerfecto() {
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="24" r="20" fill="#0f2a1a" stroke="#4ade80" stroke-width="2"/>
-    <circle cx="24" cy="24" r="14" fill="#4ade80"/>
-    <text x="24" y="29" font-size="16" text-anchor="middle" fill="#0b1329" font-weight="bold">★</text>
-  </svg>`;
-}
-
-function svgRacha7() {
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="24" r="20" fill="#3a1a0b" stroke="#fb923c" stroke-width="2"/>
-    <circle cx="24" cy="24" r="14" fill="#fb923c"/>
-    <text x="24" y="29" font-size="16" text-anchor="middle" fill="#0b1329" font-weight="bold">🔥</text>
-  </svg>`;
-}
-
-function svgRachaRecord() {
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="24" r="20" fill="#2a1a3a" stroke="#c084fc" stroke-width="2"/>
-    <circle cx="24" cy="24" r="14" fill="#c084fc"/>
-    <text x="24" y="29" font-size="16" text-anchor="middle" fill="#0b1329" font-weight="bold">⏱</text>
-  </svg>`;
-}
-
-function svgMateatleta() {
-  return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="24" r="20" fill="#0b2a3a" stroke="#38bdf8" stroke-width="2"/>
-    <circle cx="24" cy="24" r="14" fill="#38bdf8"/>
-    <text x="24" y="29" font-size="16" text-anchor="middle" fill="#0b1329" font-weight="bold">🏆</text>
-  </svg>`;
 }
