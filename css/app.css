@@ -368,3 +368,31 @@ input[type="date"] { color-scheme: dark; }
 .part-estado.pendiente { background: #3a2a0b; color: var(--gold); }
 .part-nombre { flex: 1; }
 .part-fecha { opacity: 0.6; font-size: 0.8rem; }
+
+.dominio-materia {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.6;
+  margin: 1rem 0 0.4rem;
+}
+.dominio-materia:first-child { margin-top: 0; }
+.dominio-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.dominio-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #0b1329;
+  border: 1px solid #1f2a4d;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+.dominio-icono { width: 40px; height: 40px; flex-shrink: 0; }
+.dominio-icono svg { width: 40px; height: 40px; display: block; }
+.dominio-item.nivel-0 .dominio-icono svg { opacity: 0.4; filter: grayscale(1); }
+.dominio-nombre { font-weight: 700; font-size: 0.85rem; text-transform: capitalize; }
+.dominio-progreso { font-size: 0.75rem; opacity: 0.7; margin-top: 0.1rem; }
