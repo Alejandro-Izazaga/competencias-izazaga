@@ -4,6 +4,7 @@ import {
   signInWithCredential,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -25,6 +26,7 @@ const estadoEmailEl = document.getElementById("estado-email");
 const estadoGoogleEl = document.getElementById("estado-google");
 const medidorEl = document.getElementById("medidor-contrasena");
 const contenedorGoogle = document.getElementById("google-btn-container");
+const btnOlvidePassword = document.getElementById("btn-olvide-password");
 
 const esVistaPublica = new URLSearchParams(location.search).has("u");
 
@@ -36,11 +38,12 @@ function mostrarSolo(el) {
 function mensajeError(codigo) {
   const mensajes = {
     "auth/invalid-email": "Ese correo no es válido.",
-    "auth/user-not-found": "Usuario no encontrado.",
+    "auth/user-not-found": "No hay ninguna cuenta registrada con ese correo.",
     "auth/wrong-password": "Contraseña incorrecta.",
     "auth/invalid-credential": "Usuario no encontrado o contraseña incorrecta.",
     "auth/email-already-in-use": "Ya existe una cuenta con ese correo. Intenta iniciar sesión.",
     "auth/weak-password": "La contraseña es demasiado débil.",
+    "auth/too-many-requests": "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
     "auth/network-request-failed": "Hubo un problema de conexión. Revisa tu internet e intenta de nuevo."
   };
   return mensajes[codigo] || `No se pudo completar (${codigo || "error desconocido"}). Intenta de nuevo.`;
@@ -138,6 +141,28 @@ document.getElementById("btn-email-signup").addEventListener("click", async () =
     estadoEmailEl.className = "estado-apodo error";
   }
 });
+
+if (btnOlvidePassword) {
+  btnOlvidePassword.addEventListener("click", async () => {
+    estadoEmailEl.textContent = "";
+    const correo = inputEmail.value.trim();
+
+    if (!correo) {
+      estadoEmailEl.textContent = "Escribe tu correo arriba y vuelve a tocar \"¿Olvidaste tu contraseña?\".";
+      estadoEmailEl.className = "estado-apodo error";
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, correo);
+      estadoEmailEl.textContent = "Te enviamos un correo para restablecer tu contraseña. Revisa también la carpeta de spam.";
+      estadoEmailEl.className = "estado-apodo ok";
+    } catch (err) {
+      estadoEmailEl.textContent = mensajeError(err.code);
+      estadoEmailEl.className = "estado-apodo error";
+    }
+  });
+}
 
 document.getElementById("btn-salir").addEventListener("click", () => {
   signOut(auth);
