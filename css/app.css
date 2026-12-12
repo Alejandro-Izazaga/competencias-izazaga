@@ -70,6 +70,21 @@ main { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
 .btn-secundario { background: transparent; color: var(--texto); border: 1px solid #334066; }
 .btn-secundario:hover { border-color: var(--cy); }
 
+.btn-enlace {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--cy);
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 0.75rem;
+  padding: 0.3rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.btn-enlace:hover { color: var(--gold); }
+
 #google-btn-container {
   display: flex;
   justify-content: center;
