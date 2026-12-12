@@ -1,10 +1,12 @@
 import { auth, db } from "./firebase-init.js";
 import { doc, getDoc, setDoc, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { MEDALLA_SVG } from "./medallas.js";
+import { MEDALLA_SVG, svgDominio, nivelDominio, NOMBRES_NIVEL, UMBRALES_DOMINIO } from "./medallas.js";
+import { BANCO_PREGUNTAS } from "./examen.js";
 
 const META_PARTICIPACION = 5;
 const contenedor = document.getElementById("logros-lista");
+const contenedorDominio = document.getElementById("dominio-lista");
 
 onAuthStateChanged(auth, async (user) => {
   if (!user || !contenedor) return;
@@ -53,6 +55,50 @@ async function renderizarLogros(uid) {
   ];
 
   contenedor.innerHTML = items.join("");
+
+  if (contenedorDominio) {
+    const aciertosPorTema = privado.aciertosPorTema || {};
+    contenedorDominio.innerHTML = renderizarDominio(aciertosPorTema);
+  }
+}
+
+function renderizarDominio(aciertosPorTema) {
+  const materias = [...new Set(BANCO_PREGUNTAS.map((p) => p.materia))];
+
+  return materias.map((materia) => {
+    const temas = [...new Set(
+      BANCO_PREGUNTAS.filter((p) => p.materia === materia).map((p) => p.tema)
+    )];
+
+    const tarjetas = temas.map((tema) => tarjetaDominio(tema, aciertosPorTema[tema] || 0)).join("");
+
+    return `
+      <h3 class="dominio-materia">${capitalizar(materia)}</h3>
+      <div class="dominio-grupo">${tarjetas}</div>
+    `;
+  }).join("");
+}
+
+function tarjetaDominio(tema, aciertos) {
+  const nivel = nivelDominio(aciertos);
+  const siguiente = UMBRALES_DOMINIO[nivel];
+  const progreso = nivel < 5
+    ? `${aciertos}/${siguiente} para ${NOMBRES_NIVEL[nivel + 1]}`
+    : `Nivel máximo: ${NOMBRES_NIVEL[5]}`;
+
+  return `
+    <div class="dominio-item nivel-${nivel}">
+      <div class="dominio-icono">${svgDominio(nivel)}</div>
+      <div>
+        <div class="dominio-nombre">${capitalizar(tema)}</div>
+        <div class="dominio-progreso">${progreso}</div>
+      </div>
+    </div>
+  `;
+}
+
+function capitalizar(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function tarjeta(id, nombre, descripcion, estado) {
