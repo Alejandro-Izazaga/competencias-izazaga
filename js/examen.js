@@ -1,6 +1,6 @@
 import { auth, db } from "./firebase-init.js";
 import {
-  doc, getDoc, updateDoc, setDoc, addDoc, collection, serverTimestamp, arrayUnion, runTransaction
+  doc, getDoc, updateDoc, setDoc, addDoc, collection, serverTimestamp, arrayUnion, runTransaction, increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { obtenerPeriodos } from "./periodos.js";
@@ -53,6 +53,8 @@ const BANCO_PREGUNTAS = [
   { id: "fis-14", materia: "física", tema: "energía", enunciado: "¿Qué tipo de energía almacena un resorte comprimido?", opciones: ["Cinética", "Térmica", "Potencial elástica", "Eléctrica"], correcta: 2 },
   { id: "fis-15", materia: "física", tema: "unidades y magnitudes", enunciado: "¿Cuál es la unidad de medida de la presión en el Sistema Internacional?", opciones: ["Newton", "Joule", "Watt", "Pascal"], correcta: 3 }
 ];
+
+export { BANCO_PREGUNTAS };
 
 const PREGUNTAS_POR_INTENTO = 5;
 
@@ -289,13 +291,23 @@ async function finalizarExamen() {
     ])
   ];
 
+  const conteoAciertosPorTema = {};
+  resultadosDelIntento.forEach((r) => {
+    if (r.correcta) conteoAciertosPorTema[r.tema] = (conteoAciertosPorTema[r.tema] || 0) + 1;
+  });
+  const incrementosDominio = {};
+  Object.entries(conteoAciertosPorTema).forEach(([tema, n]) => {
+    incrementosDominio[`aciertosPorTema.${tema}`] = increment(n);
+  });
+
   try {
     await updateDoc(privadoRef, {
       xp: nuevoXp,
       rachaActual: nuevaRacha,
       ultimoDia: hoy,
       temasARepasar: nuevosTemasARepasar,
-      actualizado: serverTimestamp()
+      actualizado: serverTimestamp(),
+      ...incrementosDominio
     });
 
     temasARepasarActuales = nuevosTemasARepasar;
