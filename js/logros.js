@@ -1,6 +1,7 @@
 import { auth, db } from "./firebase-init.js";
 import { doc, getDoc, setDoc, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { MEDALLA_SVG } from "./medallas.js";
 
 const META_PARTICIPACION = 5;
 const contenedor = document.getElementById("logros-lista");
@@ -38,12 +39,13 @@ async function renderizarLogros(uid) {
   }
 
   const items = [
-    tarjeta("Bienvenida", "Por crear tu cuenta y tu @apodo.", true),
-    tarjeta("Primeros 50", "Entre los primeros 50 en registrarse.", lista.includes("primeros50")),
-    tarjeta("Examen perfecto", "Responde bien las 5 preguntas de un intento.", lista.includes("examenPerfecto")),
-    tarjeta("Racha de 7 días", `Racha actual: ${rachaActual}/7 días seguidos.`, lista.includes("racha7")),
-    tarjetaStat("Racha récord", `Tu racha más larga hasta ahora: ${rachaMaxima} día(s).`),
+    tarjeta("bienvenida", "Bienvenida", "Por crear tu cuenta y tu @apodo.", true),
+    tarjeta("primeros50", "Primeros 50", "Entre los primeros 50 en registrarse.", lista.includes("primeros50")),
+    tarjeta("examenPerfecto", "Examen perfecto", "Responde bien las 5 preguntas de un intento.", lista.includes("examenPerfecto")),
+    tarjeta("racha7", "Racha de 7 días", `Racha actual: ${rachaActual}/7 días seguidos.`, lista.includes("racha7")),
+    tarjeta("rachaRecord", "Racha récord", `Tu racha más larga hasta ahora: ${rachaMaxima} día(s).`, "stat"),
     tarjeta(
+      "mateatleta",
       "Mateatleta",
       `Participa en 5 torneos, olimpiadas o concursos de matemáticas (verificados por Alejandro): ${Math.min(participacionesVerificadas, META_PARTICIPACION)}/${META_PARTICIPACION}.`,
       lista.includes("mateatleta")
@@ -53,22 +55,12 @@ async function renderizarLogros(uid) {
   contenedor.innerHTML = items.join("");
 }
 
-function tarjeta(nombre, descripcion, obtenida) {
+function tarjeta(id, nombre, descripcion, estado) {
+  const clase = estado === "stat" ? "logro-stat" : estado ? "logro-obtenido" : "logro-pendiente";
+  const svg = (MEDALLA_SVG[id] || MEDALLA_SVG.bienvenida)();
   return `
-    <div class="logro ${obtenida ? "logro-obtenido" : "logro-pendiente"}">
-      <div class="logro-icono">${obtenida ? "✓" : "…"}</div>
-      <div>
-        <div class="logro-nombre">${nombre}</div>
-        <div class="logro-descripcion">${descripcion}</div>
-      </div>
-    </div>
-  `;
-}
-
-function tarjetaStat(nombre, descripcion) {
-  return `
-    <div class="logro logro-stat">
-      <div class="logro-icono">★</div>
+    <div class="logro ${clase}">
+      <div class="logro-icono">${svg}</div>
       <div>
         <div class="logro-nombre">${nombre}</div>
         <div class="logro-descripcion">${descripcion}</div>
