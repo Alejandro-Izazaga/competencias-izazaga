@@ -369,30 +369,64 @@ input[type="date"] { color-scheme: dark; }
 .part-nombre { flex: 1; }
 .part-fecha { opacity: 0.6; font-size: 0.8rem; }
 
+.detalle-dominio {
+  margin-top: 1.25rem;
+  border: 1px solid #1f2a4d;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #101b3d, #0b1329);
+  overflow: hidden;
+}
+.detalle-dominio summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.detalle-dominio summary::-webkit-details-marker { display: none; }
+.detalle-dominio summary::after {
+  content: "▸";
+  font-weight: 400;
+  color: var(--cy);
+  transition: transform 0.15s ease;
+}
+.detalle-dominio[open] summary::after { transform: rotate(90deg); }
+.detalle-dominio .ayuda { padding: 0 1rem; margin: 0 0 0.75rem; }
+.detalle-dominio #dominio-lista { padding: 0 1rem 1rem; }
+
 .dominio-materia {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   opacity: 0.6;
-  margin: 1rem 0 0.4rem;
+  margin: 1rem 0 0.5rem;
 }
 .dominio-materia:first-child { margin-top: 0; }
 .dominio-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
 }
 .dominio-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
-  background: #0b1329;
+  text-align: center;
+  gap: 0.4rem;
+  background: radial-gradient(circle at 30% 20%, rgba(56,189,248,0.1), transparent 60%), #0e1838;
   border: 1px solid #1f2a4d;
-  border-radius: 10px;
-  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  padding: 0.75rem 0.5rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
-.dominio-icono { width: 40px; height: 40px; flex-shrink: 0; }
-.dominio-icono svg { width: 40px; height: 40px; display: block; }
+.dominio-item:active { transform: scale(0.96); }
+.dominio-item:not(.nivel-0) { border-color: #334066; }
+.dominio-item.nivel-0 { opacity: 0.8; }
+.dominio-icono { width: 48px; height: 48px; flex-shrink: 0; }
+.dominio-icono svg { width: 48px; height: 48px; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4)); }
 .dominio-item.nivel-0 .dominio-icono svg { opacity: 0.4; filter: grayscale(1); }
-.dominio-nombre { font-weight: 700; font-size: 0.85rem; text-transform: capitalize; }
-.dominio-progreso { font-size: 0.75rem; opacity: 0.7; margin-top: 0.1rem; }
+.dominio-nombre { font-weight: 700; font-size: 0.78rem; text-transform: capitalize; line-height: 1.2; }
+.dominio-progreso { font-size: 0.68rem; opacity: 0.7; }
