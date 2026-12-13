@@ -1,11 +1,11 @@
 import { auth, db } from "./firebase-init.js";
-import {
-  doc, getDoc, updateDoc, setDoc, addDoc, collection, serverTimestamp, arrayUnion, runTransaction, increment
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { obtenerPeriodos } from "./periodos.js";
 import { actualizarTabla } from "./leaderboard.js";
 import { nivelDominio } from "./medallas.js";
+
+// Cambia esta URL si tu sitio de Netlify tiene otro nombre.
+const FUNCION_CALIFICAR = "https://competencias-izazaga.netlify.app/.netlify/functions/calificar-examen";
 
 const BANCO_PREGUNTAS = [
   { id: "alg-01", materia: "álgebra", tema: "operaciones básicas", enunciado: "¿Cuánto es 7 × 8?", opciones: ["54", "56", "58", "64"], correcta: 1 },
@@ -76,6 +76,7 @@ let preguntasDelIntento = [];
 let indiceActual = 0;
 let aciertos = 0;
 let resultadosDelIntento = [];
+let respuestasParaServidor = [];
 let temasARepasarActuales = [];
 let aciertosPorTemaActuales = {};
 
@@ -138,16 +139,37 @@ function actualizarBotonRepaso() {
   btnRepasar.textContent = n > 0 ? `Repasar mis errores (${n} tema${n === 1 ? "" : "s"})` : "Repasar mis errores";
 }
 
+const XP_POR_NIVEL = 100;
+
+function actualizarTarjetaJugador(xp) {
+  const nivel = Math.floor(xp / XP_POR_NIVEL) + 1;
+  const xpEnNivel = xp % XP_POR_NIVEL;
+  const nivelEl = document.getElementById("jugador-nivel");
+  const barraEl = document.getElementById("barra-progreso-fill");
+  const xpTextoEl = document.getElementById("jugador-xp-texto");
+  if (nivelEl) nivelEl.textContent = `Nivel ${nivel}`;
+  if (barraEl) barraEl.style.width = `${xpEnNivel}%`;
+  if (xpTextoEl) xpTextoEl.textContent = `${xpEnNivel}/${XP_POR_NIVEL} XP para subir de nivel`;
+}
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) return;
   const snap = await getDoc(doc(db, "userPrivate", user.uid));
   if (snap.exists()) {
     const datos = snap.data();
-    statXpEl.textContent = datos.xp || 0;
+    const xp = datos.xp || 0;
+    statXpEl.textContent = xp;
     statRachaEl.textContent = datos.rachaActual || 0;
     temasARepasarActuales = datos.temasARepasar || [];
     aciertosPorTemaActuales = datos.aciertosPorTema || {};
     actualizarBotonRepaso();
+    actualizarTarjetaJugador(xp);
+  }
+
+  const statsSnap = await getDoc(doc(db, "statsPublicas", user.uid));
+  if (statsSnap.exists()) {
+    const mejorRachaEl = document.getElementById("stat-mejor-racha");
+    if (mejorRachaEl) mejorRachaEl.textContent = statsSnap.data().rachaMaxima || 0;
   }
 });
 
@@ -165,6 +187,7 @@ function iniciarExamen(pool) {
   indiceActual = 0;
   aciertos = 0;
   resultadosDelIntento = [];
+  respuestasParaServidor = [];
   btnEmpezar.classList.add("oculto");
   if (btnRepasar) btnRepasar.classList.add("oculto");
   panelResultado.classList.add("oculto");
@@ -200,6 +223,7 @@ function responder(indiceElegido) {
 
     const fueCorrecta = indiceElegido === pregunta.correcta;
     resultadosDelIntento.push({ tema: pregunta.tema, correcta: fueCorrecta });
+    respuestasParaServidor.push({ id: pregunta.id, opcionElegida: indiceElegido });
 
     if (fueCorrecta) {
       aciertos++;
@@ -223,50 +247,6 @@ function responder(indiceElegido) {
   }
 }
 
-function hoyMexico(offsetDias = 0) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + offsetDias);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(d);
-}
-
-async function actualizarLeaderboards(uid, apodo, puntosGanados) {
-  const periodos = obtenerPeriodos();
-  const ids = [periodos.doce, periodos.semana, periodos.mes];
-
-  for (const periodId of ids) {
-    try {
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "leaderboards", periodId, "entries", uid);
-        const snap = await tx.get(ref);
-        const puntosPrevios = snap.exists() ? snap.data().puntos : 0;
-        tx.set(ref, {
-          apodo,
-          puntos: Math.min(puntosPrevios + puntosGanados, 100000),
-          actualizado: serverTimestamp()
-        });
-      });
-    } catch (err) {
-      console.warn(`No se pudo actualizar el ranking de ${periodId}:`, err);
-    }
-  }
-}
-
-async function actualizarStatsPublicas(uid, xpNuevo, rachaActual) {
-  try {
-    const ref = doc(db, "statsPublicas", uid);
-    const snap = await getDoc(ref);
-    const previo = snap.exists() ? snap.data() : {};
-    const rachaMaxima = Math.max(previo.rachaMaxima || 0, rachaActual);
-    await setDoc(ref, {
-      xp: xpNuevo,
-      rachaMaxima,
-      actualizado: serverTimestamp()
-    }, { merge: true });
-  } catch (err) {
-    console.warn("No se pudieron actualizar las estadísticas públicas:", err);
-  }
-}
-
 async function finalizarExamen() {
   panelExamen.classList.add("oculto");
   const user = auth.currentUser;
@@ -280,98 +260,49 @@ async function finalizarExamen() {
     return;
   }
 
-  const hoy = hoyMexico(0);
-  const ayer = hoyMexico(-1);
-
-  const privadoRef = doc(db, "userPrivate", user.uid);
-  const privadoSnap = await getDoc(privadoRef);
-  const previo = privadoSnap.exists() ? privadoSnap.data() : {};
-
-  let nuevaRacha = 1;
-  if (previo.ultimoDia === hoy) {
-    nuevaRacha = previo.rachaActual || 1;
-  } else if (previo.ultimoDia === ayer) {
-    nuevaRacha = (previo.rachaActual || 0) + 1;
-  }
-
-  const nuevoXp = (previo.xp || 0) + aciertos * 10;
-  const materiasUsadas = [...new Set(preguntasDelIntento.map((p) => p.materia))].join(", ");
-
-  const temasFallados = [...new Set(resultadosDelIntento.filter((r) => !r.correcta).map((r) => r.tema))];
-  const temasAcertados = [...new Set(resultadosDelIntento.filter((r) => r.correcta).map((r) => r.tema))];
-  const temasPrevios = previo.temasARepasar || [];
-  const nuevosTemasARepasar = [
-    ...new Set([
-      ...temasPrevios.filter((t) => !temasAcertados.includes(t)),
-      ...temasFallados
-    ])
-  ];
-
-  const conteoAciertosPorTema = {};
-  resultadosDelIntento.forEach((r) => {
-    if (r.correcta) conteoAciertosPorTema[r.tema] = (conteoAciertosPorTema[r.tema] || 0) + 1;
-  });
-  const incrementosDominio = {};
-  Object.entries(conteoAciertosPorTema).forEach(([tema, n]) => {
-    incrementosDominio[`aciertosPorTema.${tema}`] = increment(n);
-  });
-
   try {
-    await updateDoc(privadoRef, {
-      xp: nuevoXp,
-      rachaActual: nuevaRacha,
-      ultimoDia: hoy,
-      temasARepasar: nuevosTemasARepasar,
-      actualizado: serverTimestamp(),
-      ...incrementosDominio
+    const token = await user.getIdToken();
+    const resp = await fetch(FUNCION_CALIFICAR, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ respuestas: respuestasParaServidor })
     });
 
-    temasARepasarActuales = nuevosTemasARepasar;
-    Object.entries(conteoAciertosPorTema).forEach(([tema, n]) => {
-      aciertosPorTemaActuales[tema] = (aciertosPorTemaActuales[tema] || 0) + n;
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || `Error del servidor (${resp.status})`);
+    }
+
+    const resultado = await resp.json();
+
+    temasARepasarActuales = resultado.temasARepasar || [];
+    Object.entries(resultado.aciertosPorTema || {}).forEach(([tema, n]) => {
+      aciertosPorTemaActuales[tema] = n;
     });
     actualizarBotonRepaso();
-
-    await addDoc(collection(db, "sesionesExamen"), {
-      uid: user.uid,
-      materia: materiasUsadas,
-      aciertos,
-      total,
-      fecha: serverTimestamp()
-    });
-
-    if (aciertos === total) {
-      await setDoc(doc(db, "medallas", user.uid), {
-        lista: arrayUnion("examenPerfecto"),
-        actualizado: serverTimestamp()
-      }, { merge: true });
-    }
-
-    if (nuevaRacha >= 7) {
-      await setDoc(doc(db, "medallas", user.uid), {
-        lista: arrayUnion("racha7"),
-        actualizado: serverTimestamp()
-      }, { merge: true });
-    }
-
-    await actualizarStatsPublicas(user.uid, nuevoXp, nuevaRacha);
-
-    const userSnap = await getDoc(doc(db, "users", user.uid));
-    const apodoReal = userSnap.exists() ? userSnap.data().apodo : "anonimo";
-    await actualizarLeaderboards(user.uid, apodoReal, aciertos * 10);
     await actualizarTabla();
 
-    statXpEl.textContent = nuevoXp;
-    statRachaEl.textContent = nuevaRacha;
+    statXpEl.textContent = resultado.nuevoXp;
+    statRachaEl.textContent = resultado.nuevaRacha;
+    actualizarTarjetaJugador(resultado.nuevoXp);
+    const mejorRachaEl = document.getElementById("stat-mejor-racha");
+    if (mejorRachaEl && resultado.nuevaRacha > Number(mejorRachaEl.textContent || 0)) {
+      mejorRachaEl.textContent = resultado.nuevaRacha;
+    }
+
+    resultadoTextoEl.textContent =
+      resultado.aciertos === resultado.total
+        ? `¡Examen perfecto! ${resultado.aciertos}/${resultado.total}. +${resultado.aciertos * 10} XP.`
+        : `Obtuviste ${resultado.aciertos} de ${resultado.total}. +${resultado.aciertos * 10} XP.`;
   } catch (err) {
-    console.error("No se pudo guardar el resultado del examen:", err);
-    if (window.mostrarErrorGlobal) window.mostrarErrorGlobal("Examen (guardar resultado): " + err.message);
+    console.error("No se pudo calificar el examen:", err);
+    if (window.mostrarErrorGlobal) window.mostrarErrorGlobal("Examen (calificar): " + err.message);
+    resultadoTextoEl.textContent = `Obtuviste ${aciertos} de ${total}, pero no se pudo guardar tu resultado. Intenta de nuevo.`;
   }
 
-  resultadoTextoEl.textContent =
-    aciertos === total
-      ? `¡Examen perfecto! ${aciertos}/${total}. +${aciertos * 10} XP.`
-      : `Obtuviste ${aciertos} de ${total}. +${aciertos * 10} XP.`;
   panelResultado.classList.remove("oculto");
   btnEmpezar.classList.remove("oculto");
   btnEmpezar.textContent = "Practicar de nuevo";
