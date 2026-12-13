@@ -190,7 +190,12 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  apodoActualEl.textContent = "@" + perfilSnap.data().apodo;
+  const apodo = perfilSnap.data().apodo;
+  apodoActualEl.textContent = "@" + apodo;
+
+  const avatarEl = document.getElementById("jugador-avatar");
+  if (avatarEl) avatarEl.textContent = apodo.charAt(0).toUpperCase();
+
   const inputCompartir = document.getElementById("input-compartir");
   if (inputCompartir) {
     inputCompartir.value = location.origin + location.pathname + "?u=" + perfilSnap.data().apodo;
