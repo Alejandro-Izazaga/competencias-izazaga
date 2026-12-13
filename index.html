@@ -87,18 +87,41 @@
     </section>
 
     <section id="vista-app" class="panel oculto">
-      <p>Sesión iniciada como <strong id="apodo-actual"></strong>.</p>
 
-      <div class="stats-rapidas">
-        <div><span id="stat-xp">0</span> XP</div>
-        <div><span id="stat-racha">0</span> 🔥 racha</div>
+      <div class="tarjeta-jugador">
+        <div class="tarjeta-jugador-top">
+          <div class="avatar-letra" id="jugador-avatar">?</div>
+          <div class="tarjeta-jugador-info">
+            <p class="tarjeta-jugador-apodo"><strong id="apodo-actual"></strong></p>
+            <p class="tarjeta-jugador-nivel" id="jugador-nivel">Nivel 1</p>
+          </div>
+        </div>
+
+        <div class="barra-progreso">
+          <div class="barra-progreso-fill" id="barra-progreso-fill"></div>
+        </div>
+        <p class="barra-progreso-texto" id="jugador-xp-texto">0 XP</p>
+
+        <div class="tarjeta-jugador-stats">
+          <div><span id="stat-xp">0</span><small>XP total</small></div>
+          <div><span id="stat-racha">0</span><small>🔥 racha</small></div>
+          <div><span id="stat-mejor-racha">0</span><small>Mejor racha</small></div>
+        </div>
+
+        <div class="tarjeta-jugador-acciones">
+          <button id="btn-empezar-examen" class="btn-primario">Practicar ahora (5 preguntas)</button>
+          <button id="btn-repasar-errores" class="btn-secundario">Repasar mis errores</button>
+        </div>
+        <p id="estado-repaso" class="estado-apodo"></p>
+
+        <div class="tarjeta-jugador-enlaces">
+          <a href="#seccion-ranking">Ver ranking ↓</a>
+          <a href="#seccion-logros">Mis logros ↓</a>
+          <a href="#" id="link-tutorial">¿Cómo funciona? 🎓</a>
+        </div>
       </div>
 
-      <button id="btn-empezar-examen" class="btn-primario">Practicar ahora (5 preguntas)</button>
-      <button id="btn-repasar-errores" class="btn-secundario">Repasar mis errores</button>
-      <p id="estado-repaso" class="estado-apodo"></p>
-
-      <div id="panel-examen" class="oculto">
+      <div id="panel-examen" class="oculto panel-examen">
         <p class="ayuda" id="examen-progreso"></p>
         <p id="examen-enunciado" class="examen-enunciado"></p>
         <div id="examen-opciones" class="examen-opciones"></div>
@@ -108,48 +131,69 @@
         <p id="resultado-texto"></p>
       </div>
 
-      <h2>Ranking</h2>
-      <div class="tabs-ranking" id="tabs-ranking">
-        <button type="button" class="tab-ranking activa" data-periodo="doce">Hoy</button>
-        <button type="button" class="tab-ranking" data-periodo="semana">Semana</button>
-        <button type="button" class="tab-ranking" data-periodo="mes">Mes</button>
+      <div class="contenido-app">
+        <div class="col-principal">
+
+          <section id="seccion-ranking" class="bloque">
+            <h2>Ranking</h2>
+            <div class="tabs-ranking" id="tabs-ranking">
+              <button type="button" class="tab-ranking activa" data-periodo="doce">Hoy</button>
+              <button type="button" class="tab-ranking" data-periodo="semana">Semana</button>
+              <button type="button" class="tab-ranking" data-periodo="mes">Mes</button>
+            </div>
+            <ul id="leaderboard-lista" class="leaderboard-lista"></ul>
+          </section>
+
+          <section class="bloque">
+            <h2>Reportar participación en un concurso</h2>
+            <p class="ayuda">Cuéntale a Alejandro en qué torneo, olimpiada o concurso participaste. Él lo revisará y lo marcará como verificado.</p>
+            <form id="form-participacion">
+              <label for="input-concurso">Nombre del concurso</label>
+              <input id="input-concurso" type="text" placeholder="Ej. Olimpiada Mexicana de Matemáticas" maxlength="80">
+
+              <label for="input-fecha-concurso">Fecha</label>
+              <input id="input-fecha-concurso" type="date">
+
+              <label for="input-nota-concurso">Nota (opcional)</label>
+              <input id="input-nota-concurso" type="text" placeholder="Algo que quieras agregar" maxlength="200">
+
+              <p id="estado-participacion" class="estado-apodo"></p>
+              <button type="submit" class="btn-secundario">Enviar reporte</button>
+            </form>
+
+            <p class="historial-titulo">Tu historial de reportes</p>
+            <ul id="lista-participaciones" class="leaderboard-lista lista-participaciones"></ul>
+          </section>
+
+        </div>
+
+        <div class="col-lateral">
+
+          <section id="seccion-logros" class="bloque">
+            <h2>Mis logros</h2>
+            <div id="logros-lista" class="logros-lista"></div>
+          </section>
+
+          <section class="bloque">
+            <details class="detalle-dominio">
+              <summary>Dominio por tema</summary>
+              <p class="ayuda">Cada tema sube de nivel conforme acumulas aciertos: bronce, plata, oro, diamante y obsidiana.</p>
+              <div id="dominio-lista" class="dominio-lista"></div>
+            </details>
+          </section>
+
+          <section class="bloque">
+            <label for="input-compartir">Tu perfil público</label>
+            <div class="enlace-copiable">
+              <input id="input-compartir" type="text" readonly>
+              <button id="btn-copiar" class="btn-copiar">Copiar</button>
+            </div>
+            <button id="btn-salir" class="btn-secundario">Cerrar sesión</button>
+          </section>
+
+        </div>
       </div>
-      <ul id="leaderboard-lista" class="leaderboard-lista"></ul>
 
-      <h2>Mis logros</h2>
-      <div id="logros-lista" class="logros-lista"></div>
-
-      <details class="detalle-dominio">
-        <summary>Dominio por tema</summary>
-        <p class="ayuda">Cada tema sube de nivel conforme acumulas aciertos: bronce, plata, oro, diamante y obsidiana.</p>
-        <div id="dominio-lista" class="dominio-lista"></div>
-      </details>
-
-      <h2>Reportar participación en un concurso</h2>
-      <p class="ayuda">Cuéntale a Alejandro en qué torneo, olimpiada o concurso participaste. Él lo revisará y lo marcará como verificado.</p>
-      <form id="form-participacion">
-        <label for="input-concurso">Nombre del concurso</label>
-        <input id="input-concurso" type="text" placeholder="Ej. Olimpiada Mexicana de Matemáticas" maxlength="80">
-
-        <label for="input-fecha-concurso">Fecha</label>
-        <input id="input-fecha-concurso" type="date">
-
-        <label for="input-nota-concurso">Nota (opcional)</label>
-        <input id="input-nota-concurso" type="text" placeholder="Algo que quieras agregar" maxlength="200">
-
-        <p id="estado-participacion" class="estado-apodo"></p>
-        <button type="submit" class="btn-secundario">Enviar reporte</button>
-      </form>
-
-      <ul id="lista-participaciones" class="leaderboard-lista lista-participaciones"></ul>
-
-      <label for="input-compartir">Tu perfil público</label>
-      <div class="enlace-copiable">
-        <input id="input-compartir" type="text" readonly>
-        <button id="btn-copiar" class="btn-copiar">Copiar</button>
-      </div>
-
-      <button id="btn-salir" class="btn-secundario">Cerrar sesión</button>
     </section>
 
   </main>
@@ -164,5 +208,6 @@
   <script type="module" src="js/logros.js"></script>
   <script type="module" src="js/participaciones.js"></script>
   <script type="module" src="js/compartir.js"></script>
+  <script type="module" src="js/tutorial.js"></script>
 </body>
 </html>
