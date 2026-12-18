@@ -8,7 +8,7 @@ const ORIGEN_PERMITIDO = "https://alejandro-izazaga.github.io";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": ORIGEN_PERMITIDO,
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
 
@@ -56,9 +56,16 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers: CORS_HEADERS, body: "Método no permitido" };
   }
 
-  // 1) Verificar quién es el usuario real (nunca confiar en un uid que mande el cliente)
-  const authHeader = event.headers.authorization || event.headers.Authorization || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+  // 1) Leer el cuerpo (el token viaja aquí dentro, no como header, para evitar el preflight CORS)
+  let body;
+  try {
+    body = JSON.parse(event.body || "{}");
+  } catch {
+    return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: "JSON inválido." }) };
+  }
+
+  // 2) Verificar quién es el usuario real (nunca confiar en un uid que mande el cliente)
+  const token = typeof body.token === "string" ? body.token : null;
   if (!token) {
     return { statusCode: 401, headers: CORS_HEADERS, body: JSON.stringify({ error: "Falta token de autenticación." }) };
   }
@@ -71,14 +78,7 @@ exports.handler = async (event) => {
     return { statusCode: 401, headers: CORS_HEADERS, body: JSON.stringify({ error: "Token inválido." }) };
   }
 
-  // 2) Leer y validar las respuestas enviadas
-  let body;
-  try {
-    body = JSON.parse(event.body || "{}");
-  } catch {
-    return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: "JSON inválido." }) };
-  }
-
+  // 3) Leer y validar las respuestas enviadas
   const respuestas = Array.isArray(body.respuestas) ? body.respuestas : [];
   if (respuestas.length === 0 || respuestas.length > 50) {
     return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: "Respuestas inválidas." }) };
