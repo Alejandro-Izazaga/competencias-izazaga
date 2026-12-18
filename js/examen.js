@@ -260,8 +260,21 @@ async function finalizarExamen() {
     return;
   }
 
+  let token;
   try {
-    const token = await user.getIdToken();
+    token = await user.getIdToken();
+  } catch (err) {
+    console.error("No se pudo obtener el token:", err);
+    if (window.mostrarErrorGlobal) window.mostrarErrorGlobal("Examen (token): " + err.message);
+    resultadoTextoEl.textContent = `Obtuviste ${aciertos} de ${total}, pero no se pudo guardar tu resultado. Intenta de nuevo.`;
+    panelResultado.classList.remove("oculto");
+    btnEmpezar.classList.remove("oculto");
+    btnEmpezar.textContent = "Practicar de nuevo";
+    if (btnRepasar) btnRepasar.classList.remove("oculto");
+    return;
+  }
+
+  try {
     const resp = await fetch(FUNCION_CALIFICAR, {
       method: "POST",
       headers: {
@@ -299,7 +312,7 @@ async function finalizarExamen() {
         : `Obtuviste ${resultado.aciertos} de ${resultado.total}. +${resultado.aciertos * 10} XP.`;
   } catch (err) {
     console.error("No se pudo calificar el examen:", err);
-    if (window.mostrarErrorGlobal) window.mostrarErrorGlobal("Examen (calificar): " + err.message);
+    if (window.mostrarErrorGlobal) window.mostrarErrorGlobal("Examen (red): " + err.message);
     resultadoTextoEl.textContent = `Obtuviste ${aciertos} de ${total}, pero no se pudo guardar tu resultado. Intenta de nuevo.`;
   }
 
