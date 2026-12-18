@@ -278,10 +278,9 @@ async function finalizarExamen() {
     const resp = await fetch(FUNCION_CALIFICAR, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+        "Content-Type": "text/plain"
       },
-      body: JSON.stringify({ respuestas: respuestasParaServidor })
+      body: JSON.stringify({ token, respuestas: respuestasParaServidor })
     });
 
     if (!resp.ok) {
