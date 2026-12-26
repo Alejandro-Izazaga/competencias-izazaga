@@ -651,3 +651,44 @@ input[type="date"] { color-scheme: dark; }
 }
 .lista-participaciones .part-estado { order: 0; }
 .lista-participaciones .part-fecha { order: 1; margin-left: auto; }
+
+/* ---------- Simulador de examen tipo ETS ---------- */
+
+.simulacro-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.simulacro-cronometro {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--cy);
+}
+
+.simulacro-revision {
+  text-align: left;
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.revision-item {
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  font-weight: 400;
+}
+
+.revision-item.revision-correcta { border-color: #4ade80; }
+.revision-item.revision-incorrecta { border-color: #f87171; }
+
+.revision-numero { font-weight: 600; margin: 0 0 0.3rem; }
+.revision-respuesta { margin: 0; }
+.revision-correcta-texto { margin: 0.2rem 0 0; color: #4ade80; }
