@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competencias · Asesorías Izazaga</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <header class="top">
+    <a href="https://alejandro-izazaga.github.io/asesorias-izazaga/" class="volver">&larr; Asesorías Izazaga</a>
+    <h1>Competencias de Matemáticas</h1>
+  </header>
+
+  <main>
+
+    <section id="vista-perfil-publico" class="panel oculto">
+      <div class="perfil-publico-header">
+        <div class="avatar-letra" id="pp-avatar">?</div>
+        <div>
+          <p class="perfil-publico-apodo" id="pp-apodo">@apodo</p>
+          <p class="perfil-publico-sub">Competidor de Asesorías Izazaga</p>
+        </div>
+      </div>
+      <div class="medallas" id="pp-medallas"></div>
+      <p id="pp-estado" class="estado-apodo"></p>
+    </section>
+
+    <section id="vista-login" class="panel oculto">
+      <p>Inicia sesión para competir, registrar tu @apodo y aparecer en los rankings.</p>
+      <div id="google-btn-container"></div>
+      <p id="estado-google" class="estado-apodo error"></p>
+
+      <div class="divisor"><span>o con correo y contraseña</span></div>
+
+      <label for="input-email">Correo</label>
+      <input id="input-email" type="email" placeholder="tu@correo.com" autocomplete="email">
+
+      <label for="input-password">Contraseña</label>
+      <input id="input-password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+      <p id="medidor-contrasena" class="medidor-contrasena"></p>
+
+      <p id="estado-email" class="estado-apodo"></p>
+
+      <button id="btn-email-login" class="btn-secundario">Iniciar sesión</button>
+      <button id="btn-email-signup" class="btn-secundario">Crear cuenta</button>
+      <button id="btn-olvide-password" class="btn-enlace" type="button">¿Olvidaste tu contraseña?</button>
+    </section>
+
+    <section id="vista-registro" class="panel oculto">
+      <h2>Elige tu @apodo</h2>
+      <p class="ayuda">3 a 20 caracteres: minúsculas, ñ y guion bajo. No podrás cambiarlo después.</p>
+      <div class="campo-apodo">
+        <span>@</span>
+        <input id="input-apodo" type="text" maxlength="20" placeholder="tu_apodo" autocomplete="off">
+      </div>
+      <p id="estado-apodo" class="estado-apodo"></p>
+      <button id="btn-confirmar-apodo" class="btn-primario" disabled>Confirmar @apodo</button>
+    </section>
+
+    <section id="vista-perfil" class="panel oculto">
+      <h2>Un par de datos más</h2>
+      <p class="ayuda">Esta información es privada: no aparece en tu perfil público, solo se usa con fines estadísticos.</p>
+
+      <label for="input-edad">Edad</label>
+      <input id="input-edad" type="number" min="5" max="99" placeholder="Tu edad">
+
+      <label for="select-nivel">Nivel académico (opcional)</label>
+      <select id="select-nivel">
+        <option value="">Prefiero no decir</option>
+        <option value="secundaria">Secundaria</option>
+        <option value="preparatoria">Preparatoria / Bachillerato</option>
+        <option value="universidad">Universidad</option>
+        <option value="otro">Otro</option>
+      </select>
+
+      <label class="campo-check">
+        <input type="checkbox" id="check-consentimiento">
+        <span>Acepto que mi edad y nivel académico se usen con fines estadísticos.</span>
+      </label>
+
+      <p id="estado-perfil" class="estado-apodo"></p>
+      <button id="btn-guardar-perfil" class="btn-primario" disabled>Guardar y continuar</button>
+    </section>
+
+    <section id="vista-app" class="panel oculto">
+
+      <div class="tarjeta-jugador">
+        <div class="tarjeta-jugador-top">
+          <div class="avatar-letra" id="jugador-avatar">?</div>
+          <div class="tarjeta-jugador-info">
+            <p class="tarjeta-jugador-apodo"><strong id="apodo-actual"></strong></p>
+            <p class="tarjeta-jugador-nivel" id="jugador-nivel">Nivel 1</p>
+          </div>
+        </div>
+
+        <div class="barra-progreso">
+          <div class="barra-progreso-fill" id="barra-progreso-fill"></div>
+        </div>
+        <p class="barra-progreso-texto" id="jugador-xp-texto">0 XP</p>
+
+        <div class="tarjeta-jugador-stats">
+          <div><span id="stat-xp">0</span><small>XP total</small></div>
+          <div><span id="stat-racha">0</span><small>🔥 racha</small></div>
+          <div><span id="stat-mejor-racha">0</span><small>Mejor racha</small></div>
+        </div>
+
+        <div class="tarjeta-jugador-acciones">
+          <button id="btn-empezar-examen" class="btn-primario">Practicar ahora (5 preguntas)</button>
+          <button id="btn-repasar-errores" class="btn-secundario">Repasar mis errores</button>
+        </div>
+        <p id="estado-repaso" class="estado-apodo"></p>
+
+        <div class="tarjeta-jugador-enlaces">
+          <a href="#seccion-ranking">Ver ranking ↓</a>
+          <a href="#seccion-logros">Mis logros ↓</a>
+          <a href="#" id="link-tutorial">¿Cómo funciona? 🎓</a>
+        </div>
+      </div>
+
+      <div id="panel-examen" class="oculto panel-examen">
+        <p class="ayuda" id="examen-progreso"></p>
+        <p id="examen-enunciado" class="examen-enunciado"></p>
+        <div id="examen-opciones" class="examen-opciones"></div>
+      </div>
+
+      <div id="panel-resultado" class="oculto panel-resultado">
+        <p id="resultado-texto"></p>
+      </div>
+
+      <section id="panel-simulacro-selector" class="bloque">
+        <h2>Simulador de examen tipo ETS</h2>
+        <p class="ayuda">Examen completo con cronómetro. No verás si aciertas o fallas hasta terminar; al final te mostramos tu tiempo total y la revisión pregunta por pregunta.</p>
+
+        <label for="select-simulacro-materia">Materia</label>
+        <select id="select-simulacro-materia">
+          <option value="álgebra">Álgebra</option>
+          <option value="geometría">Geometría</option>
+          <option value="física">Física</option>
+        </select>
+
+        <div id="contenedor-simulacro-nivel" class="oculto">
+          <label for="select-simulacro-nivel">Nivel</label>
+          <select id="select-simulacro-nivel"></select>
+        </div>
+
+        <p id="estado-simulacro" class="estado-apodo"></p>
+        <button id="btn-iniciar-simulacro" class="btn-primario">Iniciar simulacro ETS</button>
+      </section>
+
+      <div id="panel-simulacro" class="oculto panel-examen">
+        <div class="simulacro-header">
+          <p id="simulacro-progreso" class="ayuda"></p>
+          <p id="simulacro-cronometro" class="simulacro-cronometro">00:00:00</p>
+        </div>
+        <p id="simulacro-enunciado" class="examen-enunciado"></p>
+        <div id="simulacro-opciones" class="examen-opciones"></div>
+      </div>
+
+      <div id="panel-resultado-simulacro" class="oculto panel-resultado">
+        <h3 id="simulacro-resultado-titulo"></h3>
+        <p id="simulacro-resultado-tiempo"></p>
+        <div id="simulacro-revision" class="simulacro-revision"></div>
+        <button id="btn-cerrar-simulacro" class="btn-secundario">Cerrar</button>
+      </div>
+
+      <div class="contenido-app">
+        <div class="col-principal">
+
+          <section id="seccion-ranking" class="bloque">
+            <h2>Ranking</h2>
+            <div class="tabs-ranking" id="tabs-ranking">
+              <button type="button" class="tab-ranking activa" data-periodo="doce">Hoy</button>
+              <button type="button" class="tab-ranking" data-periodo="semana">Semana</button>
+              <button type="button" class="tab-ranking" data-periodo="mes">Mes</button>
+            </div>
+            <ul id="leaderboard-lista" class="leaderboard-lista"></ul>
+          </section>
+
+          <section class="bloque">
+            <h2>Reportar participación en un concurso</h2>
+            <p class="ayuda">Cuéntale a Alejandro en qué torneo, olimpiada o concurso participaste. Él lo revisará y lo marcará como verificado.</p>
+            <form id="form-participacion">
+              <label for="input-concurso">Nombre del concurso</label>
+              <input id="input-concurso" type="text" placeholder="Ej. Olimpiada Mexicana de Matemáticas" maxlength="80">
+
+              <label for="input-fecha-concurso">Fecha</label>
+              <input id="input-fecha-concurso" type="date">
+
+              <label for="input-nota-concurso">Nota (opcional)</label>
+              <input id="input-nota-concurso" type="text" placeholder="Algo que quieras agregar" maxlength="200">
+
+              <p id="estado-participacion" class="estado-apodo"></p>
+              <button type="submit" class="btn-secundario">Enviar reporte</button>
+            </form>
+
+            <p class="historial-titulo">Tu historial de reportes</p>
+            <ul id="lista-participaciones" class="leaderboard-lista lista-participaciones"></ul>
+          </section>
+
+        </div>
+
+        <div class="col-lateral">
+
+          <section id="seccion-logros" class="bloque">
+            <h2>Mis logros</h2>
+            <div id="logros-lista" class="logros-lista"></div>
+          </section>
+
+          <section class="bloque">
+            <details class="detalle-dominio">
+              <summary>Dominio por tema</summary>
+              <p class="ayuda">Cada tema sube de nivel conforme acumulas aciertos: bronce, plata, oro, diamante y obsidiana.</p>
+              <div id="dominio-lista" class="dominio-lista"></div>
+            </details>
+          </section>
+
+          <section class="bloque">
+            <label for="input-compartir">Tu perfil público</label>
+            <div class="enlace-copiable">
+              <input id="input-compartir" type="text" readonly>
+              <button id="btn-copiar" class="btn-copiar">Copiar</button>
+            </div>
+            <button id="btn-salir" class="btn-secundario">Cerrar sesión</button>
+          </section>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="js/firebase-init.js"></script>
+  <script type="module" src="js/perfil-publico.js"></script>
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/username.js"></script>
+  <script type="module" src="js/perfil.js"></script>
+  <script type="module" src="js/leaderboard.js"></script>
+  <script type="module" src="js/examen.js"></script>
+  <script type="module" src="js/simulacro.js"></script>
+  <script type="module" src="js/logros.js"></script>
+  <script type="module" src="js/participaciones.js"></script>
+  <script type="module" src="js/compartir.js"></script>
+  <script type="module" src="js/tutorial.js"></script>
+</body>
+</html>
